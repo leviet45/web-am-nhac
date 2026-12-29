@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Âm Nhạc Lê Việt | Sáng tác · Phối khí · Hòa âm</title>
+
+  <!-- Font chữ tiếng Việt thanh lịch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Cấu hình màu sắc tùy chỉnh (bạn có thể đổi mã màu trực tiếp ở đây) -->
+  <style>
+    :root {
+      --color-cream: #F9F8F2;      /* Nền kem dịu mắt */
+      --color-cream-dark: #EFEDE0; /* Nền phụ cho thẻ / khu vực xen kẽ */
+      --color-lemon: #E6D84A;      /* Vàng chanh điểm nhấn */
+      --color-lemon-soft: #F4E87C; /* Vàng chanh nhạt */
+      --color-green: #2F5D3A;      /* Xanh lá đất chủ đạo */
+      --color-green-hover: #3E7B4F;/* Xanh lá sáng hơn khi di chuột */
+      --color-brown: #3B281E;      /* Nâu gỗ ấm cho tiêu đề / điểm nhấn đậm */
+      --color-brown-mid: #5C4033;  /* Nâu vừa cho chữ phụ */
+      --color-brown-dark: #261912; /* Nâu đậm cho footer / nền tối */
+    }
+
+    body {
+      background-color: var(--color-cream);
+      color: var(--color-brown);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Hiệu ứng nổi nhẹ cho thẻ tác phẩm */
+    .work-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .work-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(59, 40, 30, 0.16);
+      border-color: var(--color-green);
+    }
+
+    /* Nút lọc đang chọn */
+    .filter-btn.active {
+      background-color: var(--color-green);
+      color: #F9F8F2;
+      border-color: var(--color-green);
+    }
+
+    /* Mục playlist đang phát */
+    .playlist-item.active {
+      background-color: var(--color-green);
+      color: #F9F8F2;
+      border-color: var(--color-lemon);
+    }
+    .playlist-item.active .playlist-meta {
+      color: var(--color-lemon-soft);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#E6D84A] selection:text-[#261912]">
+
+  <!-- ================= HEADER / ĐIỀU HƯỚNG ================= -->
+  <header class="sticky top-0 z-40 border-b border-[#3B281E]/15 bg-[#F9F8F2]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <!-- Tên trang & Biểu tượng nốt nhạc -->
+      <a href="#gioi-thieu" class="flex items-center gap-2.5 group">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2F5D3A] text-[#F4E87C] shadow-sm transition group-hover:bg-[#3E7B4F]">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+          </svg>
+        </span>
+        <div>
+          <span class="font-serif-display block text-lg font-bold leading-tight text-[#3B281E]">Âm Nhạc Lê Việt</span>
+          <span class="block text-xs font-medium tracking-wide text-[#5C4033]">Sáng tác · Phối khí · Hòa âm</span>
+        </div>
+      </a>
+
+      <!-- Menu trên máy tính -->
+      <nav class="hidden items-center gap-6 text-sm font-medium text-[#3B281E] md:flex">
+        <a href="#gioi-thieu" class="transition hover:text-[#2F5D3A]">Giới thiệu</a>
+        <a href="#tac-pham" class="transition hover:text-[#2F5D3A]">Tác phẩm</a>
+        <a href="#video" class="transition hover:text-[#2F5D3A]">Video & Nghe nhạc</a>
+        <a href="#lien-he" class="rounded-lg bg-[#E6D84A] px-4 py-2 font-semibold text-[#261912] transition hover:bg-[#F4E87C]">Liên hệ</a>
+      </nav>
+
+      <!-- Nút mở menu trên điện thoại -->
+      <button id="menu-toggle" type="button" aria-label="Mở menu" class="flex h-10 w-10 items-center justify-center rounded-lg border border-[#3B281E]/20 text-[#3B281E] md:hidden">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menu xổ xuống trên điện thoại -->
+    <div id="mobile-menu" class="hidden border-t border-[#3B281E]/10 bg-[#EFEDE0] px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-2 text-sm font-medium text-[#3B281E]">
+        <a href="#gioi-thieu" class="rounded-lg px-3 py-2 hover:bg-[#F9F8F2]">Giới thiệu</a>
+        <a href="#tac-pham" class="rounded-lg px-3 py-2 hover:bg-[#F9F8F2]">Tác phẩm</a>
+        <a href="#video" class="rounded-lg px-3 py-2 hover:bg-[#F9F8F2]">Video & Nghe nhạc</a>
+        <a href="#lien-he" class="rounded-lg bg-[#E6D84A] px-3 py-2 font-semibold text-[#261912]">Liên hệ</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO / GIỚI THIỆU ================= -->
+    <section id="gioi-thieu" class="relative overflow-hidden border-b border-[#3B281E]/10 bg-[#3B281E] text-[#F9F8F2]">
+      <!-- Họa tiết nền nhẹ kiểu phòng thu -->
+      <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#2F5D3A]/35 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-[#E6D84A]/15 blur-3xl"></div>
+
+      <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+        <div class="max-w-3xl">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E6D84A]/40 bg-[#261912]/60 px-3.5 py-1.5 text-xs font-medium text-[#F4E87C]">
+            <span class="h-2 w-2 rounded-full bg-[#E6D84A]"></span>
+            Không gian âm nhạc & phòng thu cá nhân
+          </div>
+
+          <h1 class="font-serif-display text-3xl font-bold leading-tight tracking-tight text-[#F9F8F2] sm:text-5xl">
+            Giai điệu mộc mạc,<br />
+            <span class="italic text-[#F4E87C]">hòa âm chỉn chu</span> từng thanh âm.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#EFEDE0]/90 sm:text-lg">
+            Chào mừng bạn đến với trang lưu trữ tác phẩm của <strong>Lê Việt</strong> — nơi chia sẻ các bản sáng tác, chuyển lời Việt, hòa âm hợp xướng bốn bè (SATB), phối khí và hoàn thiện hậu kỳ phòng thu (mixing).
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#tac-pham" class="inline-flex items-center gap-2 rounded-xl bg-[#E6D84A] px-5 py-3 text-sm font-semibold text-[#261912] shadow-sm transition hover:bg-[#F4E87C]">
+              Xem danh sách tác phẩm
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+            <a href="#video" class="inline-flex items-center gap-2 rounded-xl border border-[#F4E87C]/40 bg-[#2F5D3A] px-5 py-3 text-sm font-semibold text-[#F9F8F2] transition hover:bg-[#3E7B4F]">
+              <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Nghe & xem video
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 trụ cột công việc -->
+        <div class="mt-12 grid gap-4 border-t border-[#F9F8F2]/15 pt-8 sm:grid-cols-3">
+          <div class="rounded-xl bg-[#261912]/45 p-4 border border-[#F9F8F2]/10">
+            <h2 class="text-sm font-semibold text-[#F4E87C]">Sáng tác & Chuyển lời Việt</h2>
+            <p class="mt-1 text-xs leading-relaxed text-[#EFEDE0]/80">Ca khúc mang tinh thần trữ tình, thánh ca và những bản ballad sâu lắng.</p>
+          </div>
+          <div class="rounded-xl bg-[#261912]/45 p-4 border border-[#F9F8F2]/10">
+            <h2 class="text-sm font-semibold text-[#F4E87C]">Hòa âm 4 bè & Phối khí</h2>
+            <p class="mt-1 text-xs leading-relaxed text-[#EFEDE0]/80">Soạn bè hợp xướng SATB, viết bản phối nhạc cụ mộc và dàn dây tinh tế.</p>
+          </div>
+          <div class="rounded-xl bg-[#261912]/45 p-4 border border-[#F9F8F2]/10">
+            <h2 class="text-sm font-semibold text-[#F4E87C]">Mixing & Hậu kỳ phòng thu</h2>
+            <p class="mt-1 text-xs leading-relaxed text-[#EFEDE0]/80">Cân chỉnh giọng hát, nhạc cụ giữ trọn độ ấm tự nhiên và chiều sâu không gian.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DANH SÁCH TÁC PHẨM ================= -->
+    <section id="tac-pham" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-[#2F5D3A]">Kho lưu trữ</span>
+          <h2 class="font-serif-display mt-1 text-2xl font-bold text-[#3B281E] sm:text-3xl">Danh sách sáng tác & phối khí</h2>
+          <p class="mt-1.5 text-sm text-[#5C4033]">Chọn thể loại bên dưới để lọc nhanh, hoặc nhấn vào nút nghe để phát video tương ứng.</p>
+        </div>
+
+        <!-- Bộ lọc thể loại -->
+        <div id="filter-bar" class="flex flex-wrap gap-2">
+          <button type="button" data-filter="all" class="filter-btn active rounded-full border border-[#3B281E]/25 bg-white px-4 py-1.5 text-xs font-semibold text-[#3B281E] transition hover:border-[#2F5D3A]">Tất cả</button>
+          <button type="button" data-filter="Sáng tác" class="filter-btn rounded-full border border-[#3B281E]/25 bg-white px-4 py-1.5 text-xs font-semibold text-[#3B281E] transition hover:border-[#2F5D3A]">Sáng tác</button>
+          <button type="button" data-filter="Phối khí" class="filter-btn rounded-full border border-[#3B281E]/25 bg-white px-4 py-1.5 text-xs font-semibold text-[#3B281E] transition hover:border-[#2F5D3A]">Phối khí</button>
+          <button type="button" data-filter="Chuyển lời Việt" class="filter-btn rounded-full border border-[#3B281E]/25 bg-white px-4 py-1.5 text-xs font-semibold text-[#3B281E] transition hover:border-[#2F5D3A]">Chuyển lời Việt</button>
+        </div>
+      </div>
+
+      <!-- Lưới thẻ tác phẩm (được tạo tự động từ mảng JavaScript bên dưới) -->
+      <div id="works-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ================= VIDEO & NGHE NHẠC (YOUTUBE EMBED) ================= -->
+    <section id="video" class="border-y border-[#3B281E]/10 bg-[#EFEDE0] py-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#2F5D3A]">Trình phát trực tuyến</span>
+          <h2 class="font-serif-display mt-1 text-2xl font-bold text-[#3B281E] sm:text-3xl">Video & Nghe nhạc</h2>
+          <p class="mt-1.5 text-sm text-[#5C4033]">Nhấn vào từng bài trong danh sách bên phải để chuyển video YouTube ngay tại chỗ.</p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+          <!-- Khung video 16:9 -->
+          <div class="lg:col-span-2">
+            <div class="overflow-hidden rounded-2xl border-2 border-[#3B281E]/15 bg-[#261912] shadow-md">
+              <div class="relative aspect-video w-full">
+                <iframe
+                  id="youtube-player"
+                  class="h-full w-full"
+                  src=""
+                  title="Trình phát YouTube"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-[#3B281E] px-5 py-4 text-[#F9F8F2]">
+                <div>
+                  <h3 id="now-playing-title" class="font-serif-display text-lg font-bold text-[#F4E87C]">Đang tải...</h3>
+                  <p id="now-playing-meta" class="text-xs text-[#EFEDE0]/80"></p>
+                </div>
+                <span class="rounded-full bg-[#2F5D3A] px-3 py-1 text-xs font-medium text-[#F4E87C]">YouTube HD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danh sách chọn bài (Playlist) -->
+          <div class="flex flex-col rounded-2xl border border-[#3B281E]/15 bg-[#F9F8F2] p-4 shadow-sm">
+            <div class="mb-3 flex items-center justify-between border-b border-[#3B281E]/10 pb-2.5">
+              <h3 class="text-sm font-bold text-[#3B281E]">Danh sách phát</h3>
+              <span id="playlist-count" class="rounded-full bg-[#E6D84A] px-2.5 py-0.5 text-xs font-semibold text-[#261912]">0 bài</span>
+            </div>
+            <div id="playlist-container" class="flex flex-col gap-2 overflow-y-auto max-h-[360px] pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LIÊN HỆ ================= -->
+    <section id="lien-he" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="rounded-2xl border border-[#2F5D3A]/20 bg-[#2F5D3A] p-8 text-[#F9F8F2] shadow-md sm:p-10">
+        <div class="grid gap-8 md:grid-cols-2 md:items-center">
+          <div>
+            <span class="inline-block rounded-full bg-[#E6D84A] px-3 py-1 text-xs font-bold text-[#261912]">Hợp tác & Trao đổi</span>
+            <h2 class="font-serif-display mt-3 text-2xl font-bold sm:text-3xl">Liên hệ với Lê Việt</h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-[#EFEDE0]/90">
+              Nếu bạn cần trao đổi về bản phối, xin tổng phổ (sheet nhạc) hợp xướng, hoặc cộng tác thu âm & mixing, vui lòng gửi thư qua email bên cạnh.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 rounded-xl bg-[#261912]/40 p-5 border border-[#F9F8F2]/10">
+            <span class="text-xs font-medium uppercase tracking-wider text-[#F4E87C]">Email liên hệ</span>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <a href="mailto:leviet45@gmail.com" class="text-lg font-semibold text-[#F9F8F2] underline decoration-[#E6D84A] underline-offset-4 hover:text-[#F4E87C]">
+                leviet45@gmail.com
+              </a>
+              <button id="copy-email-btn" type="button" class="rounded-lg bg-[#E6D84A] px-3.5 py-2 text-xs font-bold text-[#261912] transition hover:bg-[#F4E87C]">
+                Sao chép
+              </button>
+            </div>
+            <p id="copy-feedback" class="hidden text-xs font-medium text-[#F4E87C]">Đã sao chép địa chỉ email!</p>
+
+            <div class="mt-3 flex flex-wrap gap-3 border-t border-[#F9F8F2]/10 pt-3 text-xs">
+              <a href="#" class="text-[#EFEDE0]/85 hover:text-[#F4E87C] transition">YouTube Channel ↗</a>
+              <a href="#" class="text-[#EFEDE0]/85 hover:text-[#F4E87C] transition">SoundCloud ↗</a>
+              <a href="#" class="text-[#EFEDE0]/85 hover:text-[#F4E87C] transition">Facebook ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-[#261912] text-[#EFEDE0]/75">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs sm:flex-row sm:px-6">
+      <p>© <span id="current-year"></span> Âm Nhạc Lê Việt. Giữ toàn bộ bản quyền tác phẩm.</p>
+      <p>Thiết kế tĩnh gọn nhẹ · Dễ dàng cập nhật qua GitHub</p>
+    </div>
+  </footer>
+
+  <!-- ================= DỮ LIỆU & XỬ LÝ TƯƠNG TÁC ================= -->
+  <script>
+    /**
+     * KHU VỰC CẬP NHẬT TÁC PHẨM CỦA BẠN
+     * Để thêm bài mới hoặc đổi video YouTube, bạn chỉ cần sửa mảng `WORKS` dưới đây:
+     * - youtubeId: là đoạn mã sau "v=" trên link YouTube (ví dụ: https://www.youtube.com/watch?v=M7lc1UVf-VE -> "M7lc1UVf-VE")
+     * - category: nên để đúng 1 trong 3 giá trị: "Sáng tác" | "Phối khí" | "Chuyển lời Việt"
+     */
+    const WORKS = [
+      {
+        id: "giang-sinh-ben-me",
+        title: "Giáng Sinh Bên Mẹ",
+        category: "Sáng tác",
+        year: "2024",
+        role: "Sáng tác & Hòa âm",
+        description: "Giai điệu mộc mạc viết về nỗi nhớ nhà và sự ấm áp bên gia đình trong đêm đông Giáng Sinh.",
+        youtubeId: "oU9fHG43MLU" // TODO: Thay bằng YouTube ID thật của bạn
+      },
+      {
+        id: "oh-holy-night-vn",
+        title: "Oh Holy Night (Lời Việt)",
+        category: "Chuyển lời Việt",
+        year: "2024",
+        role: "Chuyển lời Việt · Phối khí 4 bè",
+        description: "Bản chuyển ngữ sát ý, dễ hát kết hợp hòa âm hợp xướng SATB và phần đệm piano sâu lắng.",
+        youtubeId: "5qap5aO4i9A" // TODO: Thay bằng YouTube ID thật của bạn
+      },
+      {
+        id: "ballad-giang-sinh",
+        title: "Ballad Giáng Sinh",
+        category: "Phối khí",
+        year: "2025",
+        role: "Phối khí & Mixing",
+        description: "Bản phối nhẹ nhàng với không gian phòng thu ấm áp, nhấn vào guitar mộc, piano và dàn dây.",
+        youtubeId: "DWcJFNfaw9c" // TODO: Thay bằng YouTube ID thật của bạn
+      },
+      {
+        id: "dem-yen-binh",
+        title: "Đêm Yên Bình",
+        category: "Sáng tác",
+        year: "2025",
+        role: "Sáng tác & Thu âm",
+        description: "Khúc hát chậm rãi, tập trung vào hòa thanh cổ điển và giai điệu du dương dễ lắng nghe.",
+        youtubeId: "lTRiuFIWV54" // TODO: Thay bằng YouTube ID thật của bạn
+      }
+    ];
+
+    // Các phần tử DOM cần dùng
+    const worksGrid = document.getElementById("works-grid");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const playlistContainer = document.getElementById("playlist-container");
+    const playlistCount = document.getElementById("playlist-count");
+    const youtubePlayer = document.getElementById("youtube-player");
+    const nowPlayingTitle = document.getElementById("now-playing-title");
+    const nowPlayingMeta = document.getElementById("now-playing-meta");
+    const menuToggle = document.getElementById("menu-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+    const copyEmailBtn = document.getElementById("copy-email-btn");
+    const copyFeedback = document.getElementById("copy-feedback");
+
+    let currentWorkId = WORKS[0]?.id || null;
+
+    // 1. Hàm hiển thị danh sách thẻ tác phẩm theo bộ lọc
+    function renderWorks(filter = "all") {
+      const filtered = filter === "all"
+        ? WORKS
+        : WORKS.filter((item) => item.category === filter);
+
+      if (filtered.length === 0) {
+        worksGrid.innerHTML = `<p class="col-span-full text-sm text-[#5C4033]">Chưa có tác phẩm nào trong mục này.</p>`;
+        return;
+      }
+
+      worksGrid.innerHTML = filtered.map((work) => `
+        <article class="work-card flex flex-col justify-between rounded-2xl border border-[#3B281E]/15 bg-white p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#E6D84A]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#261912]">
+                ${work.category}
+              </span>
+              <span class="text-xs font-medium text-[#5C4033]">${work.year}</span>
+            </div>
+            <h3 class="font-serif-display mt-3 text-xl font-bold text-[#3B281E]">${work.title}</h3>
+            <p class="mt-1 text-xs font-semibold text-[#2F5D3A]">${work.role}</p>
+            <p class="mt-2.5 text-sm leading-relaxed text-[#5C4033]">${work.description}</p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#3B281E]/10 flex items-center justify-between">
+            <button
+              type="button"
+              onclick="selectWork('${work.id}', true)"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#2F5D3A] px-3.5 py-2 text-xs font-semibold text-[#F9F8F2] transition hover:bg-[#3E7B4F]"
+            >
+              <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              Nghe & Xem video
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // 2. Hàm hiển thị danh sách phát bên cạnh trình phát YouTube
+    function renderPlaylist() {
+      playlistCount.textContent = `${WORKS.length} bài`;
+      playlistContainer.innerHTML = WORKS.map((work, idx) => {
+        const isActive = work.id === currentWorkId;
+        return `
+          <button
+            type="button"
+            onclick="selectWork('${work.id}', false)"
+            class="playlist-item ${isActive ? "active" : "bg-white text-[#3B281E] hover:bg-[#EFEDE0]"} flex w-full items-start gap-3 rounded-xl border border-[#3B281E]/15 p-3 text-left transition"
+          >
+            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${isActive ? "bg-[#E6D84A] text-[#261912]" : "bg-[#EFEDE0] text-[#3B281E]"}">
+              ${idx + 1}
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-semibold">${work.title}</span>
+              <span class="playlist-meta block text-xs ${isActive ? "" : "text-[#5C4033]"}">${work.category} · ${work.year}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // 3. Chuyển bài trên khung YouTube
+    function selectWork(workId, shouldScroll = false) {
+      const work = WORKS.find((w) => w.id === workId);
+      if (!work) return;
+
+      currentWorkId = work.id;
+      youtubePlayer.src = `https://www.youtube.com/embed/${work.youtubeId}?rel=0`;
+      nowPlayingTitle.textContent = work.title;
+      nowPlayingMeta.textContent = `${work.role} · ${work.category} (${work.year})`;
+
+      renderPlaylist();
+
+      if (shouldScroll) {
+        document.getElementById("video").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    // 4. Sự kiện lọc thể loại
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderWorks(btn.dataset.filter);
+      });
+    });
+
+    // 5. Đóng/mở menu trên điện thoại
+    menuToggle.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+    });
+
+    // 6. Sao chép email không dùng alert()
+    copyEmailBtn.addEventListener("click", () => {
+      const email = "leviet45@gmail.com";
+      const tempInput = document.createElement("textarea");
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        copyFeedback.classList.remove("hidden");
+        setTimeout(() => copyFeedback.classList.add("hidden"), 2500);
+      } catch (err) {
+        console.error("Không thể sao chép email:", err);
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Khởi tạo trang
+    document.getElementById("current-year").textContent = new Date().getFullYear();
+    renderWorks("all");
+    if (currentWorkId) {
+      selectWork(currentWorkId, false);
+    }
+  </script>
+</body>
+</html>
